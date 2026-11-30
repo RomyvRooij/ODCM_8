@@ -48,3 +48,20 @@ data <- data %>%
   filter(total_time_minutes < 659.15)
 
 max(data$total_time_minutes)
+
+#Histogram of total finish time in minutes
+
+library(ggplot2)
+
+ggplot(data, aes(x = total_time_minutes)) +
+  geom_histogram(
+    bins = 30,
+    fill = "steelblue",
+    color = "white"
+  ) +
+  labs(
+    title = "Distribution of Total HYROX Finish Times",
+    x = "Total finish time (minutes)",
+    y = "Number of athletes"
+  ) +
+  theme_minimal()
