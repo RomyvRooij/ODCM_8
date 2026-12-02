@@ -5,39 +5,26 @@ library(tidyr)
 library(ggplot2)
 
 # Read JSON data
-data <- fromJSON("data/raw/hyrox_detailed_final.json")
-
-# Convert finish time to seconds
-time_to_seconds <- function(x) {
-  parts <- strsplit(x, ":")[[1]]
-
-  as.numeric(parts[1]) * 3600 +
-    as.numeric(parts[2]) * 60 +
-    as.numeric(parts[3])
-}
+data <- fromJSON("data/processed/hyrox_cleaned.json")
 
 # Example
 time_to_seconds("00:53:43")
 # 3223 seconds
 
-data$total_time_seconds <- sapply(
-  data$total_time,
-  time_to_seconds
-)
 
 # Descriptive statistics
-mean(data$total_time_seconds, na.rm = TRUE)
+mean(data$total_time, na.rm = TRUE)
 
-median(data$total_time_seconds, na.rm = TRUE)
+median(data$total_time, na.rm = TRUE)
 
-sd(data$total_time_seconds, na.rm = TRUE)
+sd(data$total_time, na.rm = TRUE)
 
-min(data$total_time_seconds, na.rm = TRUE)
+min(data$total_time, na.rm = TRUE)
 
-max(data$total_time_seconds, na.rm = TRUE)
+max(data$total_time, na.rm = TRUE)
 
 #From seconds to minuten
-data$total_time_minutes <- data$total_time_seconds / 60
+data$total_time_minutes <- data$total_time/ 60
 
 mean(data$total_time_minutes)
 min(data$total_time_minutes)
