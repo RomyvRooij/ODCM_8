@@ -93,3 +93,21 @@ stat_tabel <- data %>%
   )
 
 write.csv(stat_tabel, "outputs/tables/hyrox_stats.csv", row.names = FALSE)
+
+#Regression between total run time and total finish time
+data$run_time_minutes <- data$Run.Total_time / 60
+
+model_simple <- lm(total_time_minutes ~ run_time_minutes, data = data)
+summary(model_simple)
+
+# Scatterplot with regessionline
+library(ggplot2)
+simple_linear_regression <- ggplot(data, aes(x = run_time_minutes, y = total_time_minutes)) +
+  geom_point(alpha = 0.5) +
+  geom_smooth(method = "lm", se = TRUE, color = "blue") +
+  labs(title = "Simple Regression: Total Finish Time vs Running Time",
+       x = "Running Time (minutes)",
+       y = "Total Finish Time (minutes)") +
+  theme_minimal()
+
+ggsave("outputs/plots/regression_run_vs_total.png", simple_linear_regression, width = 7, height = 5, dpi = 300)
