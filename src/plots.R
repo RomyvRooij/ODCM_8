@@ -37,10 +37,9 @@ data <- data %>%
 max(data$total_time_minutes)
 
 #Histogram of total finish time in minutes
-
 library(ggplot2)
 
-ggplot(data, aes(x = total_time_minutes)) +
+hist_plot <- ggplot(data, aes(x = total_time_minutes)) +
   geom_histogram(
     bins = 30,
     fill = "yellow",
@@ -54,7 +53,7 @@ ggplot(data, aes(x = total_time_minutes)) +
   theme_minimal()
 
 #Boxplot of total finish time by gender
-ggplot(data, aes(x = gender_athlete, y = total_time_minutes, fill = gender_athlete)) +
+box_gender_plot <- ggplot(data, aes(x = gender_athlete, y = total_time_minutes, fill = gender_athlete)) +
   geom_boxplot() +
   labs(title = "Boxplot of HYROX Finish Time by Gender",
     x = "Gender",
@@ -63,9 +62,34 @@ ggplot(data, aes(x = gender_athlete, y = total_time_minutes, fill = gender_athle
 
 #Boxplot of total finish time by age group
 unique(data$age_group)
-ggplot(data, aes(x = age_group, y = total_time_minutes, fill = age_group)) +
+box_age_plot <- ggplot(data, aes(x = age_group, y = total_time_minutes, fill = age_group)) +
   geom_boxplot() +
   labs(title = "Boxplot of HYROX Finish Time by Age Group",
     x = "Age Group",
     y = "Total finish time (minutes)"
   ) +  theme_minimal()
+
+
+#Saving these plots
+ggsave("outputs/plots/hyrox_histogram.png", hist_plot, width = 7, height = 5, dpi = 300)
+ggsave("outputs/plots/hyrox_boxplot_gender.png", box_gender_plot, width = 7, height = 5, dpi = 300)
+ggsave("outputs/plots/hyrox_boxplot_age.png", box_age_plot, width = 7, height = 5, dpi = 300)
+
+#Table with statistics for all stations
+
+time_vars <- grep("_time$", names(data), value = TRUE)
+library(dplyr)
+library(tidyr)
+
+stat_tabel <- data %>%
+  select(all_of(time_vars)) %>%
+  pivot_longer(cols = everything(), names_to = "Station", values_to = "Time") %>%
+  group_by(Station) %>%
+  summarise(Min= min(Time, na.rm = TRUE),
+    Max = max(Time, na.rm = TRUE),
+    Mean = mean(Time, na.rm = TRUE),
+    Median = median(Time, na.rm = TRUE),
+    SD = sd(Time, na.rm = TRUE)
+  )
+
+write.csv(stat_tabel, "outputs/tables/hyrox_stats.csv", row.names = FALSE)
