@@ -133,3 +133,80 @@ multiple_regression <- ggplot(barplot, aes(x = reorder(Station, Effect), y = Eff
   theme_minimal()
 
 ggsave("outputs/plots/multiple_regression.png", multiple_regression, width = 7, height = 5, dpi = 300)
+
+#Workout specific per age group
+library(tidyr)
+library(ggplot2)
+
+# Selecteer alle tijdsvariabelen
+tijd_vars <- grep("_time$", names(data), value = TRUE)
+
+# Maak long format (voor boxplots/violinplots)
+data_long <- pivot_longer(
+  data,
+  cols = all_of(tijd_vars),
+  names_to = "Station",
+  values_to = "Time"
+)
+
+workout_by_age <- library(ggplot2)
+library(tidyr)
+
+# Dezelfde long format code als eerder
+tijd_vars <- grep("_time$", names(data), value = TRUE)
+data_long <- tidyr::pivot_longer(
+  data,
+  cols = all_of(tijd_vars),
+  names_to = "Station",
+  values_to = "Time"
+)
+
+# Verbeterde boxplot per age_group
+ggplot(data_long, aes(x = age_group, y = Time, fill = age_group)) +
+  geom_boxplot(alpha = 0.7, outlier.size = 1) +
+  facet_wrap(~ Station, scales = "free_y", ncol = 3) +
+  labs(
+    title = "Station Performance per Age Group",
+    x = "Age Group",
+    y = "Station Time (s)"
+  ) +
+  theme_minimal(base_size = 11) +   
+# Kleinere basis-font
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 8), 
+# Schuine, kleine x-as labels
+    axis.text.y = element_text(size = 8),                        
+# Kleine y-as labels
+    strip.text = element_text(size = 9),                         
+# Kleine facet-titel
+    legend.position = "bottom",                                  
+# Legenda onderin
+    plot.title = element_text(size = 12, face = "bold"),         
+# Kleinere en vettere titel
+    plot.margin = margin(5, 10, 5, 10)                           
+# Extra marge
+  )
+
+
+ggsave("outputs/plots/workouts_by_agegroup.png", workout_by_age, width = 7, height = 5, dpi = 300)
+
+workout_by_gender <- ggplot(data_long, aes(x = gender_athlete, y = Time, fill = gender_athlete)) +
+  geom_boxplot(alpha = 0.7, outlier.size = 1) +
+  facet_wrap(~ Station, scales = "free_y", ncol = 3) +
+  labs(
+    title = "Station Performance per Gender",
+    x = "Gender",
+    y = "Station Time (s)"
+  ) +
+  theme_minimal(base_size = 11) +
+  theme(
+    axis.text.x = element_text(angle = 0, size = 8),
+    axis.text.y = element_text(size = 8),
+    strip.text = element_text(size = 9),
+    legend.position = "bottom",
+    plot.title = element_text(size = 12, face = "bold"),
+    plot.margin = margin(5, 10, 5, 10)
+  )
+
+ggsave("outputs/plots/workouts_by_gender.png", workout_by_gender, width = 7, height = 5, dpi = 300)
+
