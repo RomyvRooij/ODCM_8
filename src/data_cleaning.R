@@ -266,7 +266,7 @@ data_flat %>%
 data_flat <- data_flat %>%
   mutate(
     nationality_athlete = case_when(
-      record_id %in% "c8440854-db39-4001-b20d-c36f6f04eb95" ~ "THA",
+      record_id %in% "c8440854-db39-4001-b20d-c36f6f04eb95" ~ "TPE",
       record_id %in% "uae719e7e-297c-4388-aca6-b215368411e8" ~ NA_character_,
       nationality_athlete == "HYROX" ~ "RUS",
       TRUE ~ nationality_athlete
@@ -349,7 +349,8 @@ data_flagged <- data_flagged %>%
           X100m.Sandbag.Lunges_time,
           Wall.Balls_time,
           Run.Total_time,
-          Roxzone.Time_time
+          Roxzone.Time_time,
+          total_time
         ),
         is.na
       ),
@@ -468,3 +469,19 @@ data_flagged <- data_flagged %>%
     )
   ) %>%
   select(-iqr_reason)
+
+#Export data as csv and JSON
+write.csv(
+  data_flagged,
+  "../data/processed/hyrox_cleaned.csv",
+  row.names = FALSE,
+  na = ""
+)
+
+write_json(
+  data_flagged,
+  "../data/processed/hyrox_cleaned.json",
+  pretty = TRUE,
+  auto_unbox = TRUE,
+  na = "null"
+)
