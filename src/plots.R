@@ -111,3 +111,25 @@ simple_linear_regression <- ggplot(data, aes(x = run_time_minutes, y = total_tim
   theme_minimal()
 
 ggsave("outputs/plots/regression_run_vs_total.png", simple_linear_regression, width = 7, height = 5, dpi = 300)
+
+#Multiple regression
+tijd_vars <- grep("_time$", names(data), value = TRUE)
+tijd_vars <- setdiff(tijd_vars, c("total_time", "total_time_minutes"))
+
+formula_text <- paste("total_time_minutes ~", paste(tijd_vars, collapse = " + "))
+model_multi <- lm(as.formula(formula_text), data = data)
+summary(model_multi)
+
+coeffs <- coef(model_multi)[-1]  
+# [-1] deletes intercept
+barplot <- data.frame(Station = names(coeffs), Effect = coeffs)
+
+multiple_regression <- ggplot(barplot, aes(x = reorder(Station, Effect), y = Effect)) +
+  geom_bar(stat = "identity", fill = "darkgreen") +
+  coord_flip() +
+  labs(title = "Regression Coefficient per Station",
+       x = "Station",
+       y = "Effect on Total Finish Time (min)") +
+  theme_minimal()
+
+ggsave("outputs/plots/multiple_regression.png", multiple_regression, width = 7, height = 5, dpi = 300)
