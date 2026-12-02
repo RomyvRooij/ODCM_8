@@ -6,7 +6,7 @@ library(tibble)
 
 # Load raw merged dataset
 data_raw <- fromJSON(
-  "../data/processed/hyrox_detailed_final.json",
+  "data/processed/hyrox_detailed_final.json",
   simplifyVector = FALSE
 )
 
@@ -473,14 +473,14 @@ data_flagged <- data_flagged %>%
 #Export data as csv and JSON
 write.csv(
   data_flagged,
-  "../data/processed/hyrox_cleaned.csv",
+  "data/processed/hyrox_cleaned.csv",
   row.names = FALSE,
   na = ""
 )
 
 write_json(
   data_flagged,
-  "../data/processed/hyrox_cleaned.json",
+  "data/processed/hyrox_cleaned.json",
   pretty = TRUE,
   auto_unbox = TRUE,
   na = "null"
