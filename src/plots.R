@@ -56,8 +56,8 @@ library(ggplot2)
 ggplot(data, aes(x = total_time_minutes)) +
   geom_histogram(
     bins = 30,
-    fill = "steelblue",
-    color = "white"
+    fill = "yellow",
+    color = "black"
   ) +
   labs(
     title = "Distribution of Total HYROX Finish Times",
@@ -65,3 +65,20 @@ ggplot(data, aes(x = total_time_minutes)) +
     y = "Number of athletes"
   ) +
   theme_minimal()
+
+#Boxplot of total finish time by gender
+ggplot(data, aes(x = gender_athlete, y = total_time_minutes, fill = gender_athlete)) +
+  geom_boxplot() +
+  labs(title = "Boxplot of HYROX Finish Time by Gender",
+    x = "Gender",
+    y = "Total finish time (minutes)"
+  ) +  theme_minimal()
+
+#Boxplot of total finish time by age group
+unique(data$age_group)
+ggplot(data, aes(x = age_group, y = total_time_minutes, fill = age_group)) +
+  geom_boxplot() +
+  labs(title = "Boxplot of HYROX Finish Time by Age Group",
+    x = "Age Group",
+    y = "Total finish time (minutes)"
+  ) +  theme_minimal()
