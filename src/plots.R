@@ -20,43 +20,6 @@ data <- data %>%
 
 max(data$total_time_minutes)
 
-#Histogram of total finish time in minutes
-hist_plot <- ggplot(data, aes(x = total_time_minutes)) +
-  geom_histogram(
-    bins = 30,
-    fill = "yellow",
-    color = "black"
-  ) +
-  labs(
-    title = "Distribution of Total HYROX Finish Times",
-    x = "Total finish time (minutes)",
-    y = "Number of athletes"
-  ) +
-  theme_minimal()
-
-#Boxplot of total finish time by gender
-box_gender_plot <- ggplot(data, aes(x = gender_athlete, y = total_time_minutes, fill = gender_athlete)) +
-  geom_boxplot() +
-  labs(title = "Boxplot of HYROX Finish Time by Gender",
-    x = "Gender",
-    y = "Total finish time (minutes)"
-  ) +  theme_minimal()
-
-#Boxplot of total finish time by age group
-unique(data$age_group)
-box_age_plot <- ggplot(data, aes(x = age_group, y = total_time_minutes, fill = age_group)) +
-  geom_boxplot() +
-  labs(title = "Boxplot of HYROX Finish Time by Age Group",
-    x = "Age Group",
-    y = "Total finish time (minutes)"
-  ) +  theme_minimal()
-
-
-#Saving these plots
-ggsave("outputs/plots/hyrox_histogram.png", hist_plot, width = 7, height = 5, dpi = 300)
-ggsave("outputs/plots/hyrox_boxplot_gender.png", box_gender_plot, width = 7, height = 5, dpi = 300)
-ggsave("outputs/plots/hyrox_boxplot_age.png", box_age_plot, width = 7, height = 5, dpi = 300)
-
 # Descriptive statistics of our dataset
 descriptives <- data %>%
   select(where(is.numeric)) %>%
@@ -93,6 +56,42 @@ stat_tabel <- data %>%
   )
 
 write.csv(stat_tabel, "outputs/tables/hyrox_stats.csv", row.names = FALSE)
+
+#Histogram of total finish time in minutes
+hist_plot <- ggplot(data, aes(x = total_time_minutes)) +
+  geom_histogram(
+    bins = 30,
+    fill = "yellow",
+    color = "black"
+  ) +  labs(
+    title = "Distribution of Total HYROX Finish Times",
+    x = "Total finish time (minutes)",
+    y = "Number of athletes"
+  ) +  theme_minimal()
+
+#Boxplot of total finish time by gender
+box_gender_plot <- ggplot(data, aes(x = gender_athlete, y = total_time_minutes, fill = gender_athlete)) +
+  geom_boxplot() +
+  labs(title = "Boxplot of HYROX Finish Time by Gender",
+    x = "Gender",
+    y = "Total finish time (minutes)"
+  ) +  theme_minimal()
+
+#Boxplot of total finish time by age group
+unique(data$age_group)
+box_age_plot <- ggplot(data, aes(x = age_group, y = total_time_minutes, fill = age_group)) +
+  geom_boxplot() +
+  labs(title = "Boxplot of HYROX Finish Time by Age Group",
+    x = "Age Group",
+    y = "Total finish time (minutes)"
+  ) +  theme_minimal()
+
+
+#Saving these plots
+ggsave("outputs/plots/hyrox_histogram.png", hist_plot, width = 7, height = 5, dpi = 300)
+ggsave("outputs/plots/hyrox_boxplot_gender.png", box_gender_plot, width = 7, height = 5, dpi = 300)
+ggsave("outputs/plots/hyrox_boxplot_age.png", box_age_plot, width = 7, height = 5, dpi = 300)
+
 
 #Regression between total run time and total finish time
 data$run_time_minutes <- data$Run.Total_time / 60
@@ -134,12 +133,10 @@ multiple_regression <- ggplot(barplot, aes(x = reorder(Station, Effect), y = Eff
 
 ggsave("outputs/plots/multiple_regression.png", multiple_regression, width = 7, height = 5, dpi = 300)
 
-#Workout specific per age group
+#Workout specific per gender
 library(tidyr)
 library(ggplot2)
 
-# Selecteer alle tijdsvariabelen
-tijd_vars <- grep("_time$", names(data), value = TRUE)
 
 # Maak long format (voor boxplots/violinplots)
 data_long <- pivot_longer(
@@ -149,10 +146,6 @@ data_long <- pivot_longer(
   values_to = "Time"
 )
 
-workout_by_age <- library(ggplot2)
-library(tidyr)
-
-# Dezelfde long format code als eerder
 tijd_vars <- grep("_time$", names(data), value = TRUE)
 data_long <- tidyr::pivot_longer(
   data,
@@ -160,35 +153,6 @@ data_long <- tidyr::pivot_longer(
   names_to = "Station",
   values_to = "Time"
 )
-
-# Verbeterde boxplot per age_group
-ggplot(data_long, aes(x = age_group, y = Time, fill = age_group)) +
-  geom_boxplot(alpha = 0.7, outlier.size = 1) +
-  facet_wrap(~ Station, scales = "free_y", ncol = 3) +
-  labs(
-    title = "Station Performance per Age Group",
-    x = "Age Group",
-    y = "Station Time (s)"
-  ) +
-  theme_minimal(base_size = 11) +   
-# Kleinere basis-font
-  theme(
-    axis.text.x = element_text(angle = 45, hjust = 1, size = 8), 
-# Schuine, kleine x-as labels
-    axis.text.y = element_text(size = 8),                        
-# Kleine y-as labels
-    strip.text = element_text(size = 9),                         
-# Kleine facet-titel
-    legend.position = "bottom",                                  
-# Legenda onderin
-    plot.title = element_text(size = 12, face = "bold"),         
-# Kleinere en vettere titel
-    plot.margin = margin(5, 10, 5, 10)                           
-# Extra marge
-  )
-
-
-ggsave("outputs/plots/workouts_by_agegroup.png", workout_by_age, width = 7, height = 5, dpi = 300)
 
 workout_by_gender <- ggplot(data_long, aes(x = gender_athlete, y = Time, fill = gender_athlete)) +
   geom_boxplot(alpha = 0.7, outlier.size = 1) +
@@ -302,7 +266,13 @@ ggsave("outputs/plots/age_distribution_locations.png", age_group_location, width
 
 
 
-#Only top nationalities
+# Nationality distribution across event location
+nationality_data <- data %>%
+  group_by(city_of_event, nationality_athlete) %>%
+  summarise(n = n(), .groups = "drop") %>%
+  group_by(city_of_event) %>%
+  mutate(percentage = n / sum(n))
+
 top_nationalities <- nationality_data %>%
   group_by(nationality_athlete) %>%
   summarise(total = sum(n)) %>%
