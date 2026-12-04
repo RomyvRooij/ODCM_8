@@ -355,15 +355,21 @@ penalty_compare_plot <- penalty_data %>%
 
 ggsave(here("outputs", "plots", "penalty_count_vs_time.png"), penalty_compare_plot, width = 9, height = 5, dpi = 300)
 
-#Share of athletes with at least one penalty per location (Maastricht does not report penalties so it is excluded here)
+#Share of athletes with at least one penalty per location (Maastricht does not report penalties)
 penalty_city <- data %>%
   filter(city_of_event != "MAASTRICHT25") %>%
   group_by(city_of_event) %>%
   summarise(share_penalty = mean(judging_penalty != ""))
 
-penalty_city_plot <- ggplot(penalty_city, aes(x = city_of_event, y = share_penalty)) +
-  geom_col(fill = "#FFD700", color = "black") +
+penalty_city_plot <- ggplot(penalty_city, aes(x = city_of_event, y = share_penalty, fill = city_of_event)) +
+  geom_col(color = "black", show.legend = FALSE) +
   scale_y_continuous(labels = percent) +
+  scale_fill_manual(values = c(
+    "AMS26" = "#FFD700",
+    "GRQ26" = "#FF9900",
+    "ROT26" = "#E63946",
+    "Utrecht2025" = "#2563EB"
+  )) +
   labs(title = "Share of Athletes with at Least One Penalty per Location",
        x = "Event Location",
        y = "Athletes with a penalty") +
