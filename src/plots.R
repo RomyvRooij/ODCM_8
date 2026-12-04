@@ -4,19 +4,8 @@ library(dplyr)
 library(tidyr)
 library(ggplot2)
 
-# Read JSON data
+# Read CSV data
 data <- read.csv("data/processed/hyrox_cleaned.csv")
-
-# Descriptive statistics
-mean(data$total_time, na.rm = TRUE)
-
-median(data$total_time, na.rm = TRUE)
-
-sd(data$total_time, na.rm = TRUE)
-
-min(data$total_time, na.rm = TRUE)
-
-max(data$total_time, na.rm = TRUE)
 
 #From seconds to minuten
 data$total_time_minutes <- data$total_time/ 60
@@ -32,8 +21,6 @@ data <- data %>%
 max(data$total_time_minutes)
 
 #Histogram of total finish time in minutes
-library(ggplot2)
-
 hist_plot <- ggplot(data, aes(x = total_time_minutes)) +
   geom_histogram(
     bins = 30,
@@ -70,11 +57,29 @@ ggsave("outputs/plots/hyrox_histogram.png", hist_plot, width = 7, height = 5, dp
 ggsave("outputs/plots/hyrox_boxplot_gender.png", box_gender_plot, width = 7, height = 5, dpi = 300)
 ggsave("outputs/plots/hyrox_boxplot_age.png", box_age_plot, width = 7, height = 5, dpi = 300)
 
-#Table with statistics for all stations
+# Descriptive statistics of our dataset
+descriptives <- data %>%
+  select(where(is.numeric)) %>%
+  pivot_longer(cols = everything(), 
+               names_to = "Variable", 
+               values_to = "Value") %>%
+  group_by(Variable) %>%
+  summarise(
+    N = sum(!is.na(Value)),
+    Missing = sum(is.na(Value)),
+    Min = min(Value, na.rm = TRUE),
+    Max = max(Value, na.rm = TRUE),
+    Mean = mean(Value, na.rm = TRUE),
+    Median = median(Value, na.rm = TRUE),
+    SD = sd(Value, na.rm = TRUE)
+  ) %>%
+  mutate(across(where(is.numeric), ~ round(.x, 2)))
 
+write.csv(descriptives, "outputs/tables/hyrox_descriptive.csv", 
+          row.names = FALSE)
+
+#Table with statistics for all stations
 time_vars <- grep("_time$", names(data), value = TRUE)
-library(dplyr)
-library(tidyr)
 
 stat_tabel <- data %>%
   select(all_of(time_vars)) %>%
