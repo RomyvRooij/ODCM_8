@@ -5,12 +5,7 @@ library(tidyr)
 library(ggplot2)
 
 # Read JSON data
-data <- fromJSON("data/processed/hyrox_cleaned.json")
-
-# Example
-time_to_seconds("00:53:43")
-# 3223 seconds
-
+data <- read.csv("data/processed/hyrox_cleaned.csv")
 
 # Descriptive statistics
 mean(data$total_time, na.rm = TRUE)
@@ -210,46 +205,3 @@ workout_by_gender <- ggplot(data_long, aes(x = gender_athlete, y = Time, fill = 
 
 ggsave("outputs/plots/workouts_by_gender.png", workout_by_gender, width = 7, height = 5, dpi = 300)
 
-#Proportion of penaltys
-library(dplyr)
-library(ggplot2)
-
-# 1. Indicator aanmaken
-data_penalty <- data %>%
-  mutate(
-    Penalty = ifelse(is.na(judging_penalty), "No Penalty", "Penalty")
-  )
-
-# 2. Tellen en percentage berekenen
-penalty_count <- data_penalty %>%
-  group_by(Penalty) %>%
-  summarise(Count = n()) %>%
-  mutate(Proportion = Count / sum(Count),
-         Percentage = paste0(round(Proportion * 100, 1), "%"))
-
-# 3. Pie chart
-penalty_pie_chart <- ggplot(penalty_count, aes(x = "", y = Proportion, fill = Penalty)) +
-  geom_bar(stat = "identity", width = 1) +
-  coord_polar("y", start = 0) +
-  scale_fill_manual(
-    values = c("Penalty" = "black", "No Penalty" = "yellow")
-  ) +
-  geom_text(
-    aes(label = Percentage),
-    position = position_stack(vjust = 0.5),
-    color = "white",           
-# Wit op zwart/geel voor leesbaarheid
-    size = 5
-  ) +
-  labs(
-    title = "Proportion of Penalties Given",
-    fill = "Penalty Status"
-  ) +
-  theme_void() +
-  theme(
-    plot.title = element_text(size = 12, face = "bold"),
-    legend.title = element_text(size = 10),
-    legend.text = element_text(size = 9)
-  )
-
-ggsave("outputs/plots/penalty_pie_chart.png", width = 5, height = 4, dpi = 300)
