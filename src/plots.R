@@ -210,3 +210,132 @@ workout_by_gender <- ggplot(data_long, aes(x = gender_athlete, y = Time, fill = 
 
 ggsave("outputs/plots/workouts_by_gender.png", workout_by_gender, width = 7, height = 5, dpi = 300)
 
+# Gender distribution per location
+library(dplyr)
+library(ggplot2)
+library(scales)
+
+gender_data <- data %>%
+  group_by(city_of_event, gender_athlete) %>%
+  summarise(n = n(), .groups = "drop") %>%
+  group_by(city_of_event) %>%
+  mutate(percentage = n / sum(n))
+
+gender_distribution_locations <- ggplot(gender_data, aes(x = city_of_event,
+                        y = percentage,
+                        fill = gender_athlete)) +
+  geom_col(position = "fill") +
+  scale_y_continuous(labels = percent) +
+  scale_fill_manual(values = c(
+    "W" = "#FFD700",
+    "M" = "#000000"
+  )) +
+  labs(
+    title = "Gender Distribution Across Event Locations",
+    x = "Event Location",
+    y = "Percentage of Participants",
+    fill = "Gender"
+  ) +
+  theme_minimal() + scale_x_discrete(
+  labels = c(
+    "AMS26" = "Amsterdam",
+    "GRQ26" = "Heerenveen",
+    "MAASTRICHT25" = "Maastricht",
+    "ROT26" = "Rotterdam",
+    "Utrecht2025" = "Utrecht"
+  )
+)
+
+ggsave("outputs/plots/gender_distribution_locations.png", gender_distribution_locations, width = 7, height = 5, dpi = 300)
+
+#Age group distribution per location
+age_data <- data %>%
+  group_by(city_of_event, age_group) %>%
+  summarise(n = n(), .groups = "drop") %>%
+  group_by(city_of_event) %>%
+  mutate(percentage = n / sum(n))
+
+# Set age group order
+age_data$age_group <- factor(
+  age_data$age_group,
+  levels = c("16-24", "25-29", "30-34", "35-39",
+             "40-44", "45-49", "50-54", "55-59",
+             "60-64", "65-69", "70-74", "75-79")
+)
+
+age_group_location <- ggplot(age_data, aes(x = city_of_event,
+                     y = percentage,
+                     fill = age_group)) +
+  geom_col() +
+  scale_y_continuous(labels = percent) +
+  scale_fill_manual(values = c(
+  "16-24" = "#000000",
+  "25-29" = "#595959",
+  "30-34" = "#FFD700",
+  "35-39" = "#FF9900",
+  "40-44" = "#E63946",
+  "45-49" = "#8B5CF6",
+  "50-54" = "#2563EB",
+  "55-59" = "#06A6A6",
+  "60-64" = "#8BC34A",
+  "65-69" = "#A8558A",
+  "70-74" = "#795548",
+  "75-79" = "#B0BEC5"
+)) +
+  labs(
+    title = "Age Group Distribution Across Event Locations",
+    x = "Event Location",
+    y = "Percentage of Participants",
+    fill = "Age Group"
+  ) +
+  theme_minimal() + scale_x_discrete(
+  labels = c(
+    "AMS26" = "Amsterdam",
+    "GRQ26" = "Heerenveen",
+    "MAASTRICHT25" = "Maastricht",
+    "ROT26" = "Rotterdam",
+    "Utrecht2025" = "Utrecht"
+  )
+)
+
+ggsave("outputs/plots/age_distribution_locations.png", age_group_location, width = 7, height = 5, dpi = 300)
+
+
+
+#Only top nationalities
+top_nationalities <- nationality_data %>%
+  group_by(nationality_athlete) %>%
+  summarise(total = sum(n)) %>%
+  slice_max(total, n = 5) %>%
+  pull(nationality_athlete)
+
+nationality_plot_data <- nationality_data %>%
+  filter(nationality_athlete %in% top_nationalities) %>%
+  group_by(city_of_event) %>%
+  mutate(percentage = n / sum(n))
+
+nationalities_location <- ggplot(nationality_plot_data,
+       aes(x = city_of_event,
+           y = percentage,
+           fill = nationality_athlete)) +
+  geom_col() +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Top 5 nationalities across event locations",
+    x = "Event location",
+    y = "Percentage",
+    fill = "Nationality"
+  ) +
+  theme_minimal() + scale_x_discrete(
+  labels = c(
+    "AMS26" = "Amsterdam",
+    "GRQ26" = "Heerenveen",
+    "MAASTRICHT25" = "Maastricht",
+    "ROT26" = "Rotterdam",
+    "Utrecht2025" = "Utrecht"
+  )
+)
+
+ggsave("outputs/plots/nationalities_locations.png", nationalities_location, width = 7, height = 5, dpi = 300)
+
+nationalities_location
