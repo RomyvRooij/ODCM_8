@@ -1,12 +1,15 @@
+#install.packages("here")
+
 library(jsonlite)
 library(dplyr)
 library(tidyr)
 library(purrr)
 library(tibble)
+library(here)
 
 # Load raw merged dataset
 data_raw <- fromJSON(
-  "data/processed/hyrox_detailed_final.json",
+  here("data", "processed", "hyrox_detailed_final.json"),
   simplifyVector = FALSE
 )
 
@@ -473,15 +476,28 @@ data_flagged <- data_flagged %>%
 #Export data as csv and JSON
 write.csv(
   data_flagged,
-  "data/processed/hyrox_cleaned.csv",
+  here("data", "processed", "hyrox_cleaned.csv"),
   row.names = FALSE,
   na = ""
 )
 
 write_json(
   data_flagged,
-  "data/processed/hyrox_cleaned.json",
+  here("data", "processed", "hyrox_cleaned.json"),
   pretty = TRUE,
   auto_unbox = TRUE,
   na = "null"
 )
+
+#make a long dataset with one row per bonus or penalty (this was bundled in one column, this new dataset offers it with one row per bonus or penalty)
+data_judging <- data_flagged %>%
+  select(record_id, bonus = judging_bonus, penalty = judging_penalty) %>%
+  pivot_longer(-record_id, names_to = "type", values_to = "value") %>%
+  filter(!is.na(value)) %>%
+  separate_rows(value, sep = ", ") %>%
+  extract(value, c("label", "seconds"), "^(.*) \\((.*)s\\)$", remove = FALSE, convert = TRUE) %>%
+  mutate(seconds = coalesce(seconds, as.numeric(lubridate::hms(value, quiet = TRUE)))) %>%
+  select(-value)
+
+#export the judging data
+write.csv(data_judging, here("data", "processed", "hyrox_judging.csv"), row.names = FALSE, na = "")
