@@ -1,3 +1,5 @@
 # scraped data should not be uploaded to github
 data/
 .DS_Store
+.RData
+.Rhistory

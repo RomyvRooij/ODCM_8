@@ -9,7 +9,7 @@ library(here)
 
 # Load raw merged dataset
 data_raw <- fromJSON(
-  here("data", "processed", "hyrox_detailed_final.json"),
+  here("data", "raw", "hyrox_detailed_merged.json"),
   simplifyVector = FALSE
 )
 
